@@ -7,6 +7,16 @@ description: 在得到大脑查找笔记：按录音台、录音卡来源，以�
 
 通过官方 `getnote` CLI 搜索真实笔记。不要自己拼 OpenAPI 请求、笔记 ID 或访问链接。机器调用使用 `-o json`；只有退出码为 0 且 JSON 的 `success=true` 才是业务成功。
 
+## 大结果按需读取
+
+先核对命令帮助和真实响应的 `response.compact.v1`。列表、搜索和批量读取可显式使用 `--response-mode compact`；省略参数的旧调用保持原样。服务未支持或超出预算时明确报错，不去掉 compact 重试。
+
+- 模糊问题先 `getnote search '<问题>' --response-mode compact --max-snippet-chars 400 -o json`；指定知识库时保留 `--kb`，不要扩大搜索范围。
+- 需要列候选时才调用 `getnote notes --response-mode compact --page-size 10 -o json`，带上真实时间、来源等条件。需要后续页时沿返回的 cursor 逐页读取并保留条件；compact 不与 `--all` 合用。若提示缩小页大小，保留筛选、移除旧 cursor/page 重新开始并按 ID 去重。
+- 只批读相关笔记：`getnote notes batch '<真实ID1>' '<真实ID2>' --response-mode compact --max-total-chars 8000 -o json`。`deferred_budget` / `pending_ids` 表示仍未读；改用 `note outline`、`note section` 按需核实，不提高预算或反复批读同一长文。
+- 列表 preview、搜索 snippet 和工具保存结果的预览都不是全文。遇到 persisted-output / 截断提示必须说明未读完；不能仅凭预览判断“没有相关内容”。原 `note` 详情及其他旧命令保持兼容，但不要用无界全文绕过 compact 错误。
+
+
 ## 何时使用
 
 - “关于某主题、模糊记忆”：使用 `getnote search`；明确书籍/来源或要全量时按下方路径选择。

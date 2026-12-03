@@ -44,6 +44,9 @@ func NewNotesCmd() *cobra.Command {
 				return err
 			}
 			var resp *client.NoteListResponse
+			if all && resolved.ResponseMode == "compact" {
+				return fmt.Errorf("--all cannot be combined with compact; use bounded pages and the returned cursor")
+			}
 			if all {
 				if resolved.Active() {
 					resp, err = c.AllNotes(resolved)
@@ -63,6 +66,9 @@ func NewNotesCmd() *cobra.Command {
 			}
 
 			if outputFormat(cmd) == "json" {
+				if resolved.ResponseMode == "compact" {
+					return client.EncodeCompact(cmd.OutOrStdout(), resp)
+				}
 				enc := json.NewEncoder(cmd.OutOrStdout())
 				enc.SetIndent("", "  ")
 				return enc.Encode(resp)
@@ -99,6 +105,7 @@ func NewNotesCmd() *cobra.Command {
 	}
 
 	discoveryflags.BindNotes(cmd, &options, true)
+	cmd.Flags().StringVar(&options.ResponseMode, "response-mode", "", "Opt-in compact response; preserves old defaults when omitted")
 	cmd.Flags().IntVar(&limit, "limit", 20, "Number of notes per page")
 	cmd.Flags().StringVar(&cursor, "cursor", "", "Pagination cursor (from a previous page's cursor)")
 	cmd.Flags().BoolVar(&all, "all", false, "Traverse all matching pages; report incomplete on errors, no snapshot guarantee")

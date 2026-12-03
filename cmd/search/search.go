@@ -62,6 +62,9 @@ func NewSearchCmd() *cobra.Command {
 			}
 
 			if outputFormat(cmd) == "json" {
+				if responseMode == "compact" {
+					return client.EncodeCompact(cmd.OutOrStdout(), resp)
+				}
 				enc := json.NewEncoder(cmd.OutOrStdout())
 				enc.SetIndent("", "  ")
 				return enc.Encode(resp)
@@ -115,8 +118,8 @@ func NewSearchCmd() *cobra.Command {
 
 	cmd.Flags().IntVar(&limit, "limit", 10, "Max results to return (max 10)")
 	cmd.Flags().StringVar(&kb, "kb", "", "Limit search to a knowledge base (topic_id)")
-	cmd.Flags().StringVar(&responseMode, "response-mode", "", "Opt-in snippet response; omitted preserves the legacy body")
-	cmd.Flags().IntVar(&snippetChars, "max-snippet-chars", 400, "Snippet Unicode limit (100..1000), requires --response-mode snippet")
+	cmd.Flags().StringVar(&responseMode, "response-mode", "", "Opt-in compact (recommended) or snippet response; omitted preserves the legacy body")
+	cmd.Flags().IntVar(&snippetChars, "max-snippet-chars", 400, "Snippet Unicode limit (100..1000), requires --response-mode snippet or compact")
 	return cmd
 }
 
