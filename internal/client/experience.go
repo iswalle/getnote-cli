@@ -274,6 +274,9 @@ func (c *Client) SearchWithOptions(topicID, query string, topK int, o SearchOpti
 		}
 		return c.NoteSearch(query, topK)
 	}
+	if o.ResponseMode == "" {
+		o.ResponseMode = "snippet"
+	}
 	if o.ResponseMode != "snippet" && o.ResponseMode != "compact" {
 		return nil, fmt.Errorf("response_mode must be snippet or compact when using snippet options")
 	}

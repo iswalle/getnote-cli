@@ -118,8 +118,8 @@ func NewSearchCmd() *cobra.Command {
 
 	cmd.Flags().IntVar(&limit, "limit", 10, "Max results to return (max 10)")
 	cmd.Flags().StringVar(&kb, "kb", "", "Limit search to a knowledge base (topic_id)")
-	cmd.Flags().StringVar(&responseMode, "response-mode", "", "Opt-in compact (recommended) or snippet response; omitted preserves the legacy body")
-	cmd.Flags().IntVar(&snippetChars, "max-snippet-chars", 400, "Snippet Unicode limit (100..1000), requires --response-mode snippet or compact")
+	cmd.Flags().StringVar(&responseMode, "response-mode", "", "Opt-in compact (recommended) or snippet response; omitting both mode and snippet limit preserves the legacy body")
+	cmd.Flags().IntVar(&snippetChars, "max-snippet-chars", 400, "Snippet Unicode limit (100..1000), defaults to snippet mode when specified alone")
 	return cmd
 }
 
