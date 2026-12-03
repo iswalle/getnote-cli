@@ -179,6 +179,7 @@ func (c *Client) AllReferences(o ReferenceLookupOptions) (*ReferenceListResponse
 }
 
 type BatchDetailOptions struct {
+	ResponseMode  string   `json:"response_mode,omitempty"`
 	IDs           []string `json:"ids"`
 	Fields        []string `json:"fields,omitempty"`
 	MaxTotalChars int      `json:"max_total_chars,omitempty"`
@@ -187,6 +188,9 @@ type BatchDetailOptions struct {
 func (o BatchDetailOptions) normalized() (BatchDetailOptions, error) {
 	if len(o.IDs) == 0 || len(o.IDs) > 200 {
 		return o, fmt.Errorf("batch requires 1..20 unique IDs, at most 200 raw entries")
+	}
+	if o.ResponseMode != "" && o.ResponseMode != "compact" {
+		return o, fmt.Errorf("response_mode must be compact or omitted")
 	}
 	out := o
 	out.IDs = nil
@@ -225,6 +229,7 @@ type BatchDetailResponse struct {
 	Meta      *ResponseMeta `json:"meta,omitempty"`
 	RequestID string        `json:"request_id,omitempty"`
 	Data      struct {
+		CompactFields
 		Items         []BatchDetailItem `json:"items"`
 		PendingIDs    []string          `json:"pending_ids"`
 		TotalChars    int               `json:"total_chars"`
@@ -269,8 +274,11 @@ func (c *Client) SearchWithOptions(topicID, query string, topK int, o SearchOpti
 		}
 		return c.NoteSearch(query, topK)
 	}
-	if o.ResponseMode != "snippet" {
-		return nil, fmt.Errorf("response_mode must be snippet when using snippet options")
+	if o.ResponseMode == "" {
+		o.ResponseMode = "snippet"
+	}
+	if o.ResponseMode != "snippet" && o.ResponseMode != "compact" {
+		return nil, fmt.Errorf("response_mode must be snippet or compact when using snippet options")
 	}
 	limit := 400
 	if o.MaxSnippetChars != nil {
@@ -296,7 +304,7 @@ func (c *Client) SearchWithOptions(topicID, query string, topK int, o SearchOpti
 	if err = requireCapabilities(r.Meta, "search.snippet.v1"); err != nil {
 		return nil, err
 	}
-	if r.Data.ResponseMode != "snippet" || r.Data.MaxSnippetChars != limit {
+	if r.Data.ResponseMode != o.ResponseMode || r.Data.MaxSnippetChars != limit {
 		return nil, fmt.Errorf("server ignored snippet options")
 	}
 	for i := range r.Data.Results {

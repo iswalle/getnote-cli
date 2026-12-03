@@ -19,6 +19,7 @@ type Pagination struct {
 }
 
 type DiscoveryListFields struct {
+	CompactFields
 	TotalScope string      `json:"total_scope,omitempty"`
 	Pagination *Pagination `json:"pagination,omitempty"`
 	// Keep scope metadata opaque so future kinds and fields survive JSON output.

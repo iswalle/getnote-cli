@@ -215,3 +215,47 @@ func TestExperienceLegacyRecallKeepsBaseShapeWhileSnippetOmitsBody(t *testing.T)
 		}
 	}
 }
+
+func TestSearchLengthAloneKeepsScopeAndNormalizesMode(t *testing.T) {
+	for _, topic := range []string{"", "9007199254740993"} {
+		t.Run("topic="+topic, func(t *testing.T) {
+			calls := 0
+			s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				calls++
+				var req map[string]any
+				json.NewDecoder(r.Body).Decode(&req)
+				path := "/open/api/v1/resource/recall"
+				if topic != "" {
+					path += "/knowledge"
+				}
+				if r.URL.Path != path || req["response_mode"] != "snippet" || req["query"] != "工作\n会议" || req["top_k"] != float64(3) || req["max_snippet_chars"] != float64(400) {
+					t.Errorf("request lost scope: %+v", req)
+				}
+				if topic != "" && req["topic_id"] != topic {
+					t.Error("topic lost precision")
+				}
+				fmt.Fprint(w, `{"success":true,"meta":{"capabilities":["search.snippet.v1"]},"data":{"response_mode":"snippet","max_snippet_chars":400,"results":[]}}`)
+			}))
+			defer s.Close()
+			t.Setenv("GETNOTE_API_URL", s.URL)
+			n := 400
+			opts := SearchOptions{MaxSnippetChars: &n}
+			r, err := New("").SearchWithOptions(topic, "工作\n会议", 3, opts)
+			if err != nil || r.Data.ResponseMode != "snippet" || calls != 1 {
+				t.Fatalf("calls=%d err=%v", calls, err)
+			}
+			if opts.ResponseMode != "" {
+				t.Fatal("mutated caller options")
+			}
+			for _, invalid := range []int{0, 99, 1001} {
+				_, err := New("").SearchWithOptions(topic, "AI", 3, SearchOptions{MaxSnippetChars: &invalid})
+				if err == nil {
+					t.Fatal("invalid length accepted")
+				}
+			}
+			if calls != 1 {
+				t.Fatal("invalid input reached server")
+			}
+		})
+	}
+}

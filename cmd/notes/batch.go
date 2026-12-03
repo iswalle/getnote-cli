@@ -10,15 +10,19 @@ import (
 func newBatchCmd() *cobra.Command {
 	var fields []string
 	var budget int
+	var mode string
 	cmd := &cobra.Command{Use: "batch <note-id> [note-id...]", Short: "按预算批量读取个人笔记正文 / Read up to 20 distinct personal notes", Args: cobra.RangeArgs(1, 200), RunE: func(cmd *cobra.Command, args []string) error {
 		if cmd.Flags().Changed("max-total-chars") && budget < 1 {
 			return fmt.Errorf("--max-total-chars must be 1..64000")
 		}
-		r, err := client.New("").NotesBatch(client.BatchDetailOptions{IDs: args, Fields: fields, MaxTotalChars: budget})
+		r, err := client.New("").NotesBatch(client.BatchDetailOptions{IDs: args, Fields: fields, MaxTotalChars: budget, ResponseMode: mode})
 		if err != nil {
 			return err
 		}
 		if outputFormat(cmd) == "json" {
+			if mode == "compact" {
+				return client.EncodeCompact(cmd.OutOrStdout(), r)
+			}
 			enc := json.NewEncoder(cmd.OutOrStdout())
 			enc.SetIndent("", "  ")
 			return enc.Encode(r)
@@ -49,11 +53,12 @@ func newBatchCmd() *cobra.Command {
 			}
 		}
 		if len(r.Data.PendingIDs) > 0 {
-			fmt.Fprintf(cmd.OutOrStdout(), "Pending IDs: %v. Read individual full notes with getnote note <id>.\n", r.Data.PendingIDs)
+			fmt.Fprintf(cmd.OutOrStdout(), "Pending IDs: %v. Use getnote note <id> --outline, then --section with returned offsets; do not increase the batch budget.\n", r.Data.PendingIDs)
 		}
 		return nil
 	}}
 	cmd.Example = "  getnote notes batch '100001' '100002' --fields original -o json\n  getnote notes batch '100001' --max-total-chars 32000 -o json"
+	cmd.Flags().StringVar(&mode, "response-mode", "", "Opt-in compact; recommended max-total-chars 8000")
 	cmd.Flags().StringSliceVar(&fields, "fields", nil, "Requested fields: content,ref_content,reference,original; originals are opt-in")
 	cmd.Flags().IntVar(&budget, "max-total-chars", 0, "Unicode body budget (1..64000, server default 32000); whole items may be deferred")
 	return cmd

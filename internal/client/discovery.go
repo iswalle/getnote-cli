@@ -11,6 +11,7 @@ import (
 )
 
 type DiscoveryOptions struct {
+	ResponseMode                                                                     string
 	NoteType, Source, ReferenceType, ReferenceID, ArticleURL, TopicID                string
 	CourseType, CourseID                                                             string
 	CreatedFrom, CreatedTo, EditedFrom, EditedTo, RecordUpdatedFrom, RecordUpdatedTo string
@@ -23,11 +24,17 @@ type KnowledgeLookupOptions struct {
 }
 
 func (o DiscoveryOptions) Active() bool {
-	return o.CourseType != "" || o.CourseID != "" || o.NoteType != "" || o.Source != "" || o.ReferenceType != "" || o.ReferenceID != "" || o.ArticleURL != "" || o.TopicID != "" || o.CreatedFrom != "" || o.CreatedTo != "" || o.EditedFrom != "" || o.EditedTo != "" || o.RecordUpdatedFrom != "" || o.RecordUpdatedTo != "" || o.PageSize != 0 || o.Page != 0
+	return o.ResponseMode != "" || o.CourseType != "" || o.CourseID != "" || o.NoteType != "" || o.Source != "" || o.ReferenceType != "" || o.ReferenceID != "" || o.ArticleURL != "" || o.TopicID != "" || o.CreatedFrom != "" || o.CreatedTo != "" || o.EditedFrom != "" || o.EditedTo != "" || o.RecordUpdatedFrom != "" || o.RecordUpdatedTo != "" || o.PageSize != 0 || o.Page != 0
 }
 
 func (o DiscoveryOptions) values() (url.Values, map[string]string, error) {
 	q := url.Values{}
+	if o.ResponseMode != "" {
+		if o.ResponseMode != "compact" {
+			return nil, nil, fmt.Errorf("response_mode must be compact or omitted")
+		}
+		q.Set("response_mode", o.ResponseMode)
+	}
 	filters := map[string]string{}
 	if o.PageSize == 0 {
 		o.PageSize = 20
@@ -200,6 +207,9 @@ func (c *Client) NoteListWithOptions(o DiscoveryOptions) (*NoteListResponse, err
 	return resp, nil
 }
 func (c *Client) KBNotesWithOptions(topicID string, o DiscoveryOptions) (*KBNotesResponse, error) {
+	if o.ResponseMode != "" {
+		return nil, fmt.Errorf("compact supported by notes, not kb notes")
+	}
 	if topicID == "" || o.TopicID != "" && o.TopicID != topicID {
 		return nil, fmt.Errorf("conflicting or missing topic ID")
 	}

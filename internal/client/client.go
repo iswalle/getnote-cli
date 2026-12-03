@@ -805,7 +805,7 @@ type NoteSearchResponse struct {
 	RequestID string        `json:"request_id,omitempty"`
 	Success   bool          `json:"success"`
 	Data      struct {
-		ResponseMode      string            `json:"response_mode,omitempty"`
+		CompactFields
 		MaxSnippetChars   int               `json:"max_snippet_chars,omitempty"`
 		MaxTotalBytes     int               `json:"max_total_bytes,omitempty"`
 		Results           []RecallResult    `json:"results"`
@@ -1369,6 +1369,9 @@ func doRequest[T any](c *Client, req *http.Request) (*T, error) {
 			return nil, fmt.Errorf("API error %d: %s", resp.StatusCode, string(body))
 		}
 
+		if err := verifyCompactRequest(req, body); err != nil {
+			return nil, err
+		}
 		var result T
 		if err := decodeJSON(body, &result); err != nil {
 			return nil, fmt.Errorf("parsing response: %w", err)
