@@ -278,14 +278,16 @@ func addResult(data interface{}, requested int) (added int, failed []string) {
 
 func newDirectoriesCmd() *cobra.Command {
 	var directoryID string
+	var page, pageSize int
 	cmd := &cobra.Command{
 		Use:     "directories <topic_id>",
 		Aliases: []string{"dir", "dirs"},
 		Short:   "浏览知识库目录和资源 / Browse knowledge-base folders and resources",
-		Example: "  getnote kb directories vnrOAaGY\n  getnote kb directories vnrOAaGY --directory-id 7123456789012345678",
+		Long:    "每次返回一页。继续查看时，将 pagination.next_page 传给 --page，并保持目录和 --page-size 不变。",
+		Example: "  getnote kb directories vnrOAaGY\n  getnote kb directories vnrOAaGY --directory-id 7123456789012345678 --page 2 --page-size 20",
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			resp, err := client.New("").KBDirectoryList(args[0], directoryID)
+			resp, err := client.New("").KBDirectoryList(args[0], directoryID, page, pageSize)
 			if err != nil {
 				return ui.FriendlyError(err)
 			}
@@ -295,6 +297,8 @@ func newDirectoriesCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&directoryID, "directory-id", "", "Directory ID to browse; omit for root")
+	cmd.Flags().IntVar(&page, "page", 1, "Page number, starting at 1")
+	cmd.Flags().IntVar(&pageSize, "page-size", 20, "Directories and resources per page (1–100)")
 	return cmd
 }
 
