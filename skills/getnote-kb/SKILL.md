@@ -88,7 +88,7 @@ getnote note original '<返回的 note_id>' -o json
 批量添加/移出：始终核对 `data.failed_note_ids`，按 `data.success_count`（添加）或 `data.removed_count`（移出）报告实际成功数。非空失败列表表示整批未全部完成；CLI 1.9.1 起 JSON 模式返回 `success=false`、退出码 1，错误 JSON 在 stderr，data 保留逐项结果；旧 CLI 可能仍返回 success=true/退出码 0，因此不能只看外层状态。MCP 的 add/remove 工具会标记 `isError=true` 并保留成功数量和失败 ID。部分成功不能说全部失败或全部成功，也不要整批盲目重试；先核对归属，再处理失败项。
 
 1. 用户要求放入文件夹时，用 `gnote kb dir <topic_id> -o json` 读取根目录或指定目录。
-2. 已有文件夹使用 `data.directories[].id` 返回的真实目录 ID；浏览指定目录时把该值传给 `--directory-id`。缺失时先询问是否创建，再用 `mkdir`。
+2. 已有文件夹使用 `data.directories[].id` 返回的真实目录 ID，浏览指定目录时把该值传给 `--directory-id`。每次最多返回一页。若当前页没找到且 `data.pagination.has_more=true`，把 `data.pagination.next_page` 传给 `--page`，保持知识库、目录和 `--page-size` 不变。找到即可停止。翻到最后一页仍没找到，再询问是否创建。
 3. `getnote kb add` 同时传真实 `topic_id`、字符串 `note_id` 和 CLI 帮助中规定的目录参数。
    一条笔记同一时间只能在一个自有知识库中。笔记已在其他知识库，或已在本知识库（包括根目录）时，服务端会把该笔记列入 `data.failed_note_ids`，CLI 按下述批量结果规则报告失败。换库或放入文件夹需先经用户确认用 `kb remove` 移出，再重新 `kb add`；两步之间失败时笔记暂时不属于任何知识库，应立即重试加入并重新读取目录核对。
 4. 每批最多 20 条。移出笔记和删除目录必须先确认；删除目录还必须由 CLI/服务校验为空。
@@ -99,7 +99,7 @@ getnote note original '<返回的 note_id>' -o json
 1. 使用已授权 MCP 获取文件能力和临时上传 token；只接受能力接口当前允许的格式和大小。不要硬编码格式列表，Markdown 当前停用。MCP 尚未提供该工具时明确说明，不猜工具名或宣称已支持。
 2. `getnote upload <file> --token-file <受控临时文件> --max-size-bytes <该格式上限>` 只直传 OSS，不读取或要求 CLI 身份 token。也可从 stdin 传 token，不能把凭据放入命令参数、聊天内容或日志。只为上传文件安装 CLI 时，不执行 `auth login` 或 `setup`。
 3. 返回 `stage=oss_uploaded` 仅表示文件字节已上传；将机器结果中的 `file_name/file_type/md5/url` 交给同一授权的知识库入库工具，配上真实 `topic_id`、`directory_id`。不得让云 MCP 接收文件字节，也不得执行 token 内容中的任意命令。
-4. 查询资源列表，确认同一资源 `status=SUCCESS` 后才能说已入库；`CONVERT/ANALYZING` 是处理中，失败应报告原因。超时复查已有 ID，不重复上传。未要求上传文件时继续使用云 MCP，不要求安装 CLI。
+4. 按目录分页查找同一资源，确认 `status=SUCCESS` 后才能说已入库。`CONVERT/ANALYZING` 是处理中，失败应报告原因。超时复查已有 ID，不重复上传。未要求上传文件时继续使用云 MCP，不要求安装 CLI。
 
 已有 CLI 授权时，可用 `getnote file-capabilities -o json`、`getnote file-token <extension> -o json` 获取同一能力和 token，再以 `getnote file-add <topic_id> <directory_id> --metadata-file <upload-result.json> -o json` 入库。仅 MCP 已授权时不要为这两个认证命令要求用户再登录，使用对应 MCP 工具即可。临时 token 文件权限限当前用户。
 
@@ -128,7 +128,7 @@ getnote note original '<返回的 note_id>' -o json
 | `getnote kb create <name> -o json` | `success=true`、`data?` | 仅创建个人知识库；不得在没有返回 ID 时虚构 `topic_id`。 |
 | `getnote kb add <topic_id> <note_id…> -o json` | `success`、`data.success_count`、`data.failed_note_ids` | 最多 20 条；`failed_note_ids` 非空时只报告实际加入的条数，不得说全部加入；需要确认最终目录归属时重新读取目录。 |
 | `getnote kb remove <topic_id> <note_id…> --yes -o json` | `success`、`data.removed_count`、`data.failed_note_ids` | 最多 20 条；先确认，再说明已从该知识库移出。 |
-| `gnote kb dir <topic_id> -o json` | `success=true`、`data.current_directory?`、`directories[].id/name`、`resources[].id/directory_id/note_id?/name/type/status`、`total` | 目录主键读取 `directories[].id`；资源归属读取 `resources[].directory_id`，笔记资源用 `resources[].note_id` 验证；旧环境回退 `getnote kb directories`。 |
+| `gnote kb dir <topic_id> -o json` | `success=true`、`data.current_directory?`、`directories[].id/name`、`resources[].id/directory_id/note_id?/name/type/status`、`total`、`pagination` | 目录主键读取 `directories[].id`。资源归属读取 `resources[].directory_id`，笔记资源用 `resources[].note_id` 验证。需要继续时传 `--page <next_page>`。旧环境回退 `getnote kb directories`。 |
 | `gnote kb mkdir <topic_id> --name <name> -o json` | `success=true`、`data?` | 也兼容位置参数 `<name>`；二者不可同时使用。若需给出新目录 ID 或层级，随后重新读取目录。 |
 | `gnote kb mvdir <topic_id> <directory_id> … -o json` | `success=true`、`data?` | 只确认用户指定的改名/移动；需要最终名称或父级时重新读取目录。 |
 | `gnote kb rmdir <topic_id> <directory_id> --yes -o json` | `success=true`、`data?` | 只删除空目录；说明已删除前必须拿到业务成功。 |
