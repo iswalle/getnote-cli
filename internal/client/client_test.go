@@ -268,10 +268,11 @@ func TestSkill2KnowledgeRoutesMatchOpenAPIContract(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
 		case "/open/api/v1/resource/knowledge/directories":
-			if r.URL.Query().Get("topic_id") != "topic-alias" || r.URL.Query().Get("directory_id") != "1916020531058082912" {
+			if r.URL.Query().Get("topic_id") != "topic-alias" || r.URL.Query().Get("directory_id") != "1916020531058082912" ||
+				r.URL.Query().Get("page") != "2" || r.URL.Query().Get("page_size") != "5" {
 				t.Fatalf("directory query = %s", r.URL.RawQuery)
 			}
-			_, _ = w.Write([]byte(`{"success":true,"data":{"directories":[],"resources":[],"total":0}}`))
+			_, _ = w.Write([]byte(`{"success":true,"data":{"directories":[],"resources":[{"id":"1916020531058082913","type":"PDF","status":"UPLOADING"}],"total":12,"pagination":{"page":2,"page_size":5,"has_more":true,"next_page":3}}}`))
 		case "/open/api/v1/resource/knowledge/directory/create":
 			var body KBDirectoryRequest
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -291,8 +292,18 @@ func TestSkill2KnowledgeRoutesMatchOpenAPIContract(t *testing.T) {
 
 	t.Setenv("GETNOTE_API_URL", server.URL)
 	c := New("")
-	if _, err := c.KBDirectoryList("topic-alias", "1916020531058082912"); err != nil {
+	if _, err := c.KBDirectoryList("topic-alias", "", 0, 20); err == nil {
+		t.Fatal("accepted page zero")
+	}
+	page, err := c.KBDirectoryList("topic-alias", "1916020531058082912", 2, 5)
+	if err != nil {
 		t.Fatal(err)
+	}
+	if p := page.Data.Pagination; p == nil || p.Page != 2 || p.PageSize != 5 || !p.HasMore || p.NextPage == nil || *p.NextPage != 3 {
+		t.Fatalf("directory pagination = %+v", p)
+	}
+	if len(page.Data.Resources) != 1 || page.Data.Resources[0].Status != "UPLOADING" {
+		t.Fatal("directory resource status was lost")
 	}
 	if _, err := c.KBDirectoryCreate("topic-alias", "1916020531058082912", "项目资料"); err != nil {
 		t.Fatal(err)

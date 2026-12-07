@@ -13,6 +13,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -704,11 +705,19 @@ type KBResource struct {
 	Status      string `json:"status"`
 }
 
+type KBDirectoryPagination struct {
+	Page     int  `json:"page"`
+	PageSize int  `json:"page_size"`
+	HasMore  bool `json:"has_more"`
+	NextPage *int `json:"next_page,omitempty"`
+}
+
 type KBDirectoryListData struct {
-	CurrentDirectory *KBDirectory  `json:"current_directory,omitempty"`
-	Directories      []KBDirectory `json:"directories"`
-	Resources        []KBResource  `json:"resources"`
-	Total            int64         `json:"total"`
+	CurrentDirectory *KBDirectory           `json:"current_directory,omitempty"`
+	Directories      []KBDirectory          `json:"directories"`
+	Resources        []KBResource           `json:"resources"`
+	Total            int64                  `json:"total"`
+	Pagination       *KBDirectoryPagination `json:"pagination,omitempty"`
 }
 
 type KBDirectoryListResponse struct {
@@ -716,8 +725,15 @@ type KBDirectoryListResponse struct {
 	Data    KBDirectoryListData `json:"data"`
 }
 
-func (c *Client) KBDirectoryList(topicID, directoryID string) (*KBDirectoryListResponse, error) {
-	q := url.Values{"topic_id": {topicID}}
+func (c *Client) KBDirectoryList(topicID, directoryID string, page, pageSize int) (*KBDirectoryListResponse, error) {
+	if page < 1 || pageSize < 1 || pageSize > 100 {
+		return nil, fmt.Errorf("page must be at least 1 and page size must be between 1 and 100")
+	}
+	q := url.Values{
+		"topic_id":  {topicID},
+		"page":      {strconv.Itoa(page)},
+		"page_size": {strconv.Itoa(pageSize)},
+	}
 	if directoryID != "" {
 		q.Set("directory_id", directoryID)
 	}
