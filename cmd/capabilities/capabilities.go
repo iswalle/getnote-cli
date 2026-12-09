@@ -61,7 +61,7 @@ func commandResults() map[string]commandResult {
 		"note append":        {SuccessFields: []string{"success=true", "data.note_id", "data.version", "data.result"}, Notes: "Conditional append. Preserve content, expected_version and client_request_id for retries; never auto-resolve a conflict."},
 		"tag directory":      {SuccessFields: []string{"success=true", "data.items[]", "data.has_more"}, Notes: "Account tag directory; page-based. Existing tag list remains per-note."},
 		"user profile":       {SuccessFields: []string{"success=true", "data.is_member", "data.profile_available"}, Notes: "Optional profile_text, profile_updated_at (Unix seconds), profile_unavailable_reason. AI summary only; user.profile.read."},
-		"user memory-assets": {SuccessFields: []string{"success=true", "data.memory_assets"}, Notes: "user.memory.stats.read, separate from profile. total is not note count or sum; note is note count; knowledge is content count."},
+		"user memory-assets": {SuccessFields: []string{"success=true", "data.memory_assets"}, Notes: "user.memory.stats.read, separate from profile. total is not note count or sum; note is note count; knowledge is content count. Current counts only, no memory text, timeline, date filter or historical delta."},
 		"image-config":       {SuccessFields: []string{"success=true", "data.runtime"}},
 		"image-token":        {SuccessFields: []string{"success=true", "data.access_url"}, Notes: "Sensitive temporary credential; capability-gated stable operation."},
 		"image-operation":    {SuccessFields: []string{"success=true", "data.operation_id", "data.state"}, Notes: "Only issued and unexpired credentials can resume; never change operation ID."},
