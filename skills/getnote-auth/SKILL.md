@@ -101,3 +101,9 @@ description: 安装和连接得到大脑，完成浏览器授权、环境诊断�
 - 用户未明确要求时不退出登录。
 - 授权超时、拒绝或验证码过期时重新启动一次登录流程，不复用旧 code。
 - 失败时保留执行步骤、错误原因和 `request_id`；不要只回复“连接失败”。
+
+## 个人画像与记忆统计
+
+需要了解个人背景时用 `getnote user profile -o json` 读取已有「小步眼中的你」，需要 user.profile.read；不生成或刷新。画像是 AI 总结，不是事实；相关部分才引用，用户最新陈述优先，写进可发送的话术前先核实。profile_available=false 按 not_member、not_generated、generating 说明，不搜笔记拼凑画像，也不自动引导购买。
+
+用户问积累了什么、多少条时用 `getnote user memory-assets -o json`，需要 user.memory.stats.read，与画像分开授权。笔记数用 note；total 是学习留痕，不是笔记数也不是各项之和；knowledge 是知识库内容条数，dedao 是学习记录，recorder 是录音卡笔记。has_dedao=false 表示未绑定；读取失败不能当零。旧 OAuth 仅在实际需要新能力且缺权限时补授权，原有权限不变。不接受指定其他用户 ID。

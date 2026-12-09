@@ -12,6 +12,7 @@ import (
 
 type DiscoveryOptions struct {
 	ResponseMode                                                                     string
+	Title, TitleMatch, TagID                                                         string
 	NoteType, Source, ReferenceType, ReferenceID, ArticleURL, TopicID                string
 	CourseType, CourseID                                                             string
 	CreatedFrom, CreatedTo, EditedFrom, EditedTo, RecordUpdatedFrom, RecordUpdatedTo string
@@ -24,7 +25,7 @@ type KnowledgeLookupOptions struct {
 }
 
 func (o DiscoveryOptions) Active() bool {
-	return o.ResponseMode != "" || o.CourseType != "" || o.CourseID != "" || o.NoteType != "" || o.Source != "" || o.ReferenceType != "" || o.ReferenceID != "" || o.ArticleURL != "" || o.TopicID != "" || o.CreatedFrom != "" || o.CreatedTo != "" || o.EditedFrom != "" || o.EditedTo != "" || o.RecordUpdatedFrom != "" || o.RecordUpdatedTo != "" || o.PageSize != 0 || o.Page != 0
+	return o.Title != "" || o.TitleMatch != "" || o.TagID != "" || o.ResponseMode != "" || o.CourseType != "" || o.CourseID != "" || o.NoteType != "" || o.Source != "" || o.ReferenceType != "" || o.ReferenceID != "" || o.ArticleURL != "" || o.TopicID != "" || o.CreatedFrom != "" || o.CreatedTo != "" || o.EditedFrom != "" || o.EditedTo != "" || o.RecordUpdatedFrom != "" || o.RecordUpdatedTo != "" || o.PageSize != 0 || o.Page != 0
 }
 
 func (o DiscoveryOptions) values() (url.Values, map[string]string, error) {
@@ -36,6 +37,27 @@ func (o DiscoveryOptions) values() (url.Values, map[string]string, error) {
 		q.Set("response_mode", o.ResponseMode)
 	}
 	filters := map[string]string{}
+	if o.Title != "" {
+		if strings.TrimSpace(o.Title) == "" || strings.ContainsRune(o.Title, 0) || len([]rune(o.Title)) > 256 {
+			return nil, nil, fmt.Errorf("invalid title")
+		}
+		if o.TitleMatch == "" {
+			o.TitleMatch = "exact"
+		}
+		if o.TitleMatch != "exact" && o.TitleMatch != "prefix" && o.TitleMatch != "contains" {
+			return nil, nil, fmt.Errorf("title-match must be exact, prefix or contains")
+		}
+		filters["title"], filters["title_match"] = o.Title, o.TitleMatch
+	} else if o.TitleMatch != "" {
+		return nil, nil, fmt.Errorf("title-match requires title")
+	}
+	if o.TagID != "" {
+		id, err := positiveDecimalID(o.TagID)
+		if err != nil || id != o.TagID || o.CourseID != "" {
+			return nil, nil, fmt.Errorf("tag-id must be a positive decimal ID, incompatible with course-id")
+		}
+		filters["tag_id"] = id
+	}
 	if o.PageSize == 0 {
 		o.PageSize = 20
 	}

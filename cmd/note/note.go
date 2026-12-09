@@ -93,8 +93,9 @@ func NewNoteCmd() *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&field, "field", "", "Output a single field value (id, note_url, title, display_title, content, ref_content, type, created_at, updated_at, url, excerpt, web_content, audio_original, source, tags, generation_status)")
+	cmd.Flags().StringVar(&field, "field", "", "Output a single field value (id, note_url, title, display_title, content, ref_content, type, created_at, updated_at, url, excerpt, web_content, audio_original, source, tags, version, generation_status)")
 	cmd.AddCommand(newUpdateCmd())
+	cmd.AddCommand(newAppendCmd())
 	cmd.AddCommand(newDeleteCmd())
 	cmd.AddCommand(newShareCmd())
 	cmd.AddCommand(newOriginalCmd())
@@ -333,10 +334,12 @@ func printField(n client.Note, field string) error {
 		val = n.Source
 	case "tags":
 		val = strings.Join(n.TagNames(), ", ")
+	case "version":
+		val = fmt.Sprint(n.Version)
 	case "generation_status":
 		val = n.GenerationStatus
 	default:
-		return fmt.Errorf("unknown field %q; valid: id, note_url, title, display_title, content, ref_content, type, created_at, updated_at, url, excerpt, web_content, audio_original, source, tags, generation_status", field)
+		return fmt.Errorf("unknown field %q; valid: id, note_url, title, display_title, content, ref_content, type, created_at, updated_at, url, excerpt, web_content, audio_original, source, tags, version, generation_status", field)
 	}
 	if field != "generation_status" && n.GenerationNotice() != "" {
 		fmt.Fprintf(os.Stderr, "warning: generation_status=%s; content may be empty or partial, re-read the note detail later\n", n.GenerationStatus)
