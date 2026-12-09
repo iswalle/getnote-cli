@@ -142,3 +142,7 @@ getnote search "客户反馈" --kb <topic_id> --limit 5 -o json
 - 用户选中结果后，复用返回的字符串 `note_id`，再读取 `getnote note <note_id> -o json`；不要从 URL 截取或转换为数字。
 
 - 引用原话、数字、日期或上限前，先核对实际读取的正文或对应分段；列表预览和搜索片段只用于定位。出处按实际读取范围列出；有待读或未覆盖的资料就说明缺口，不能宣称全部读完。
+
+## 按标题和标签定位
+
+`getnote notes --title "周报" --title-match prefix --tag-id <真实标签ID> --page-size 20 -o json`。title-match 支持 exact（默认）、prefix、contains；保持标题原样，%、_按字面匹配，各条件 AND。tag-id 先从 tag directory 获取，不能和 course-id 同传。必须沿 pagination 翻页并核对 applied_filters，不能因首屏为空宣称没有。

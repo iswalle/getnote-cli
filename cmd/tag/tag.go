@@ -18,6 +18,7 @@ func NewTagCmd() *cobra.Command {
 	cmd.AddCommand(newTagAddCmd())
 	cmd.AddCommand(newTagRemoveCmd())
 	cmd.AddCommand(newTagListCmd())
+	cmd.AddCommand(newDirectoryCmd())
 	return cmd
 }
 

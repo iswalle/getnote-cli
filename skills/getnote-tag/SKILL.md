@@ -59,3 +59,7 @@ getnote tag remove <note_id> <tag_id> -o json
 - 失败时展示实际 `error.message` / `error.reason`、是否可重试和 `request_id`；不要把“标签不存在”“系统标签”“无权限”归为通用网络错误。
 - 不能确定用户要删除哪一个同名标签时，先列出名称和类型让用户确认；不要按第一个结果擅自删除。
 - 在群聊中仅展示用户当前要求的标签信息；不通过标签列表推断或泄露笔记其他正文。
+
+## 当前账号标签目录
+
+使用 `getnote tag directory --query 工作 --page 1 --page-size 50 -o json` 按名前缀查真实标签 ID；不传 query 列全部。has_more=true 时 page 加1，保留 query/page-size。再用 `getnote notes --tag-id <真实ID> -o json` 查询；不能用标签名代替 ID。旧 `getnote tag list <note_id>` 仍只列某条笔记的标签。系统标签能查不代表能改。

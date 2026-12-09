@@ -139,6 +139,7 @@ func init() {
 	rootCmd.AddCommand(search.NewSearchCmd())
 	rootCmd.AddCommand(tag.NewTagCmd())
 	rootCmd.AddCommand(quota.NewQuotaCmd())
+	rootCmd.AddCommand(newUserCmd())
 	rootCmd.AddCommand(newVersionCmd())
 	rootCmd.AddCommand(update.NewUpdateCmd())
 	rootCmd.AddCommand(upload.NewUploadCmd())
