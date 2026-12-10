@@ -72,6 +72,11 @@ func commandResults() map[string]commandResult {
 		"file-capabilities":  {SuccessFields: []string{"success=true", "data.formats[]", "data.daily_upload_limit"}},
 		"file-token":         {SuccessFields: []string{"success=true", "data.put_sign_url", "data.get_url"}, Notes: "Sensitive temporary credentials; send only to the local upload process."},
 		"file-add":           {SuccessFields: []string{"success=true", "data.id_str", "data.topic_id_str", "data.directory_id_str", "data.status"}, PendingFields: []string{"data.status=UPLOADING|CONVERT|ANALYZING"}, Notes: "Use id_str/topic_id_str/directory_id_str for exact IDs. Legacy numeric id/topic_id/directory_id remain for compatibility. Query kb directories until SUCCESS or FAIL; submission is not ingestion completion."},
+		"user generate-profile": {
+			SuccessFields: []string{"success=true"},
+			PendingFields: []string{"data.persona_status=generating"},
+			Notes:         "Requires --yes and user.profile.read. persona_status=hit means an existing profile; profile_unavailable_reason signals unavailable. Do not retry automatically.",
+		},
 		"upload": {
 			SuccessFields: []string{"stage=oss_uploaded", "file_name", "file_type", "size_bytes", "md5", "url"},
 			Notes:         "No CLI authentication. Receives a short-lived OSS token via stdin or --token-file. Only transfers bytes to OSS; the authorized MCP must submit Knowledge ingestion and check its final status. Never print the token or signed URL in chat.",
@@ -260,7 +265,7 @@ func currentResponse() response {
 			"search":         {"search"},
 			"knowledge_base": {"kbs", "kbs-sub", "kb", "kb create", "kb add", "kb remove", "kb directories", "kb directory-create", "kb directory-update", "kb directory-delete", "kb bloggers", "kb blogger-follow", "kb blogger-contents", "kb blogger-content", "kb lives", "kb live", "kb live-follow"},
 			"tags":           {"tag", "tag list", "tag directory", "tag add", "tag remove"},
-			"account":        {"quota", "version", "update", "user profile", "user memory-assets"},
+			"account":        {"quota", "version", "update", "user profile", "user generate-profile", "user memory-assets"},
 		},
 		CommandAliases: map[string]string{
 			"gnote":      "getnote",
@@ -341,6 +346,7 @@ func currentResponse() response {
 				"note share":                  "--yes",
 				"kb remove":                   "--yes",
 				"kb directory-delete":         "--yes",
+				"user generate-profile":       "--yes",
 			},
 		},
 	}

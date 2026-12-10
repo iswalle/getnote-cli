@@ -20,6 +20,10 @@ type ExtensionResponse struct {
 func (c *Client) UserProfile() (*ExtensionResponse, error) {
 	return doGet[ExtensionResponse](c, "/open/api/v1/resource/user/profile", nil)
 }
+func (c *Client) GenerateUserProfile() (*ExtensionResponse, error) {
+	return doPost[ExtensionResponse](c, "/open/api/v1/resource/user/profile/generate", struct{}{})
+}
+
 func (c *Client) MemoryAssets() (*ExtensionResponse, error) {
 	return doGet[ExtensionResponse](c, "/open/api/v1/resource/user/memory-assets", nil)
 }
