@@ -37,12 +37,12 @@ var (
 
 var rootCmd = &cobra.Command{
 	Use:     "getnote",
-	Short:   "Get笔记命令行工具 / CLI tool for Get笔记",
+	Short:   "得到大脑命令行工具 / CLI tool for 得到大脑",
 	Version: version.Version,
-	Long: `getnote 是 Get笔记的命令行工具，支持保存、搜索、管理笔记和知识库。
+	Long: `getnote 是 得到大脑的命令行工具，支持保存、搜索、管理笔记和知识库。
 适合人工操作和 AI Agent 集成使用。
 
-getnote is a command-line tool for interacting with Get笔记.
+getnote is a command-line tool for interacting with 得到大脑.
 It allows both humans and AI agents to manage notes and knowledge bases
 from the terminal.`,
 	SilenceUsage:  true,

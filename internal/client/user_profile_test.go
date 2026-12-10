@@ -2,6 +2,7 @@ package client
 
 import (
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -32,6 +33,29 @@ func TestProfileAndStatsUseSeparateReadRoutes(t *testing.T) {
 		t.Fatal(paths)
 	}
 }
+func TestGenerateUserProfileSendsOnePost(t *testing.T) {
+	calls := 0
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		body, err := io.ReadAll(r.Body)
+		if err != nil || string(body) != "{}" || r.Method != http.MethodPost ||
+			r.URL.Path != "/open/api/v1/resource/user/profile/generate" || r.URL.RawQuery != "" {
+			t.Errorf("unexpected generation request: %s %s %q (%v)", r.Method, r.URL, body, err)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusTooManyRequests)
+		w.Write([]byte(`{"success":false,"error":{"code":10202,"reason":"qps_exceeded","message":"limited","retryable":true,"rate_limit_detail":{"dimension":"qps","retryable":true,"request_execution":"not_started","retry_action":"retry_same_operation"}}}`))
+	}))
+	defer s.Close()
+	t.Setenv("GETNOTE_API_URL", s.URL)
+	if _, err := New("").GenerateUserProfile(); err == nil {
+		t.Fatal("expected rate limit error")
+	}
+	if calls != 1 {
+		t.Fatalf("expected one generation request, got %d", calls)
+	}
+}
+
 func TestAppendConflictDoesNotReadOrRetry(t *testing.T) {
 	calls := 0
 	want := NoteAppendRequest{NoteID: "1922071641760757698", Content: "\n新增进展\n", ExpectedVersion: 0, ClientRequestID: "progress:123"}

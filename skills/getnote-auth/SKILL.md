@@ -1,6 +1,6 @@
 ---
 name: getnote-auth
-description: 安装和连接得到大脑，完成浏览器授权、环境诊断、配额检查、CLI 升级与领域 Skill 同步。读取已有个人画像或各来源内容数量统计。用户询问“你了解我吗”“我有多少条笔记”，或说“安装/连接/登录/更新得到大脑”“检查为什么不能用”“查看额度”时使用。
+description: 安装和连接得到大脑（也叫 Get 笔记、GetNote），完成浏览器授权、环境诊断、配额检查、CLI 升级与领域 Skill 同步。读取已有个人画像或各来源内容数量统计。用户询问“你了解我吗”“我有多少条笔记”，或说“安装/连接/登录/更新得到大脑”“检查为什么不能用”“查看额度”时使用。
 ---
 
 # 得到大脑连接、诊断与升级
@@ -104,7 +104,9 @@ description: 安装和连接得到大脑，完成浏览器授权、环境诊断�
 
 ## 个人画像与记忆统计
 
-需要了解个人背景时用 `getnote user profile -o json` 读取已有「小步眼中的你」，需要 user.profile.read；不生成或刷新。画像是 AI 总结，不是事实；相关部分才引用，用户最新陈述优先，写进可发送的话术前先核实。会员和非会员均可按授权读取已有画像，is_member 仅为信息，不作为读取门槛；不会生成或刷新画像。profile_available=false 时按 not_generated、generating、error 等实际原因说明；若旧服务仍返回 not_member，说明服务策略尚未同步，不自行判断用户需要购买会员。，不搜笔记拼凑画像，也不自动引导购买。
+用户明确要读取得到大脑的「小步眼中的你」，可以在授权后继续读取。仅完成授权、未说明要读时，先问一句并等同意。会员和非会员都能读已有画像。读取不会触发生成。画像是 AI 总结，以用户最新陈述为准，写入可外发的内容前核实。 没有画像时照实说明，服务允许生成时可以询问用户是否要生成。 使用 `getnote user profile -o json`，复用 `user.profile.read`。
+
+当用户明确要求或同意首次生成画像时，从 `getnote capabilities -o json` 检查是否列出 `user generate-profile`。支持时执行 `getnote user generate-profile --yes -o json`。旧版 CLI 缺少此命令时，引导用户更新 CLI。已有画像返回 `hit`。返回 `generating` 时，请用户过几分钟再来查看，通过读取入口查状态。失败或结果不明时先查状态，停止自动重试。暂时无法生成时直接说明。
 
 用户明确问笔记数或各来源内容数量时用 `getnote user memory-assets -o json`，需要 user.memory.stats.read，与画像分开授权。笔记数用 note；total 是学习留痕，不是笔记数也不是各项之和；knowledge 是知识库内容条数，dedao 是学习记录，recorder 是录音卡笔记。has_dedao=false 表示未绑定；读取失败不能当零。旧 OAuth 仅在实际需要新能力且缺权限时补授权，原有权限不变。不接受指定其他用户 ID。
 
