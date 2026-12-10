@@ -76,7 +76,7 @@ func newLoginCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "login",
 		Args:  cobra.NoArgs,
-		Short: "登录 Get笔记 / Authenticate with Get笔记",
+		Short: "登录得到大脑 / Authenticate with 得到大脑",
 		Long: `推荐使用 OAuth Device Flow 在浏览器完成授权；也支持直接保存已有的 API Key。
 API Key 登录时建议同时提供所属 Client ID。`,
 		Example: `  getnote auth login

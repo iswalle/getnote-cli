@@ -1,4 +1,4 @@
-# 得到大脑（Get笔记）CLI
+# 得到大脑 CLI
 
 在终端里存链接、记文字、搜笔记、整理知识库。也可以交给 AI（Claude Code、Codex、Cursor、WorkBuddy 等）直接调用。
 
