@@ -1,6 +1,6 @@
 {
   "name": "@getnote/cli",
-  "version": "1.14.1",
+  "version": "1.15.0",
   "description": "CLI tool for 得到大脑 — manage notes and knowledge bases from the terminal",
   "keywords": [
     "getnote",
