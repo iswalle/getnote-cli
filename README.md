@@ -56,7 +56,10 @@ getnote save --content-file ./long.md --title 周报    # 长文本从文件读
 getnote notes                                  # 最近 20 条
 getnote search "LLM 推荐阅读"                   # 语义搜索
 getnote search "产品设计" --kb <知识库ID>        # 只在某个知识库里搜
-getnote notes --source vendor_moan --all       # 录音台的笔记（录音卡用 getseed）
+getnote notes --source recording_station --all  # 录音台
+getnote notes --source earphones --all          # 耳机
+getnote notes --source getseed --all            # 录音卡
+# 旧参数 vendor_moan 和 earclip 仍可使用，个人无需登记 SN
 
 # 读
 getnote note <笔记ID>                           # 看详情
