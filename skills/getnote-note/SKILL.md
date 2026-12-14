@@ -1,6 +1,6 @@
 ---
 name: getnote-note
-description: 使用得到大脑保存文字、链接、图片和长笔记，按录音台或录音卡来源查找笔记，查看笔记详情、原文、录音转写、附件、时间线、标记、发芽报告、快捷笔记和会议待办，并安全更新、删除或分享笔记。标记、发芽与时间线分别读取。
+description: 使用得到大脑保存文字、链接、图片和长笔记，按录音台、录音卡或耳机来源查找笔记，查看笔记详情、原文、录音转写、附件、时间线、标记、发芽报告、快捷笔记和会议待办，并安全更新、删除或分享笔记。标记、发芽与时间线分别读取。
 ---
 
 # 得到大脑笔记
@@ -58,12 +58,12 @@ description: 使用得到大脑保存文字、链接、图片和长笔记，按�
 
 不确定参数时先运行目标命令 `--help`。
 
-## 录音台与录音卡来源定位
+## 录音台、录音卡与耳机来源定位
 
-设备来源与笔记类型是两个独立条件。用户明确说“录音台”“AI录音台”“墨案/MOAN录音台”时使用 `--source vendor_moan`；“录音卡”“GetSeed录音卡”使用 `--source getseed`。查设备全部笔记时只限定来源，不额外加 `--note-type audio` 或 `meeting`，避免漏掉其他实际类型；录音卡长录音和闪念也由同一个 getseed 来源覆盖。用户明确只要长录音/闪念时，才分别叠加 `recorder_audio` / `recorder_flash_audio`。
+设备来源与笔记类型是两个独立条件。用户明确说“录音台”“AI录音台”“墨案/MOAN录音台”时使用 `--source recording_station`；“录音卡”“GetSeed录音卡”使用 `--source getseed`，耳机使用 `--source earphones`。旧参数 `vendor_moan` 和 `earclip` 分别对应录音台和耳机，仍可原样传入。个人授权无需登记 SN。查设备全部笔记时只限定来源，不额外加 `--note-type audio` 或 `meeting`，避免漏掉其他实际类型；录音卡长录音和闪念也由同一个 getseed 来源覆盖。用户明确只要长录音/闪念时，才分别叠加 `recorder_audio` / `recorder_flash_audio`。
 
 ```bash
-getnote notes --source vendor_moan --page-size 20 --all -o json
+getnote notes --source recording_station --page-size 20 --all -o json
 getnote notes --source getseed --page-size 20 --all -o json
 ```
 
