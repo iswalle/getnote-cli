@@ -7,6 +7,12 @@ description: 使用得到大脑保存文字、链接、图片和长笔记，按�
 
 通过官方 `getnote` CLI 完成真实操作。不要自己拼 OpenAPI 请求、ID 或笔记链接；机器调用优先使用 `-o json`，以退出码和下述结果契约判断结果。
 
+## 来源、类型与读取完整性
+
+先看当前命令帮助是否支持 `--include`。需要辨别来源或检查读取是否完整时，可在 `getnote notes` 或 `getnote note <id>` 后加 `--include classification,read_status -o json`，也可单选其中一项。旧版 CLI 省略该参数。翻页保留原条件、页大小和字段选择，原样传回 `pagination.next_cursor`，旧响应使用 `cursor`。当 `total_scope=legacy_home` 时，`total` 是首页总数，不能当作符合筛选的笔记数。
+
+按来源和类型筛选时，优先使用每条笔记的 `classification.source` 和 `classification.note_type`，中文名称仅用于展示。旧版 `source` 仍可能返回 `vendor_moan`（录音台）或 `earclip`（耳机），与 `recording_station`、`earphones` 分别等价。分类缺失时保留原字段，不能据此断定笔记没有设备来源。`applied_filters` 描述整次查询生效的筛选条件。`partial=true` 时根据 `warnings` 说明哪些数据未能取得，不能当成确实为空。
+
 ## 大结果按需读取
 
 先核对命令帮助和真实响应的 `response.compact.v1`。列表、搜索和批量读取可显式使用 `--response-mode compact`；省略参数的旧调用保持原样。服务未支持或超出预算时明确报错，不去掉 compact 重试。

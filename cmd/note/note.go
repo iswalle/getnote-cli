@@ -14,7 +14,7 @@ import (
 
 // NewNoteCmd returns the note command (detail + update + delete).
 func NewNoteCmd() *cobra.Command {
-	var field string
+	var field, include string
 
 	cmd := &cobra.Command{
 		Use:   "note <id>",
@@ -25,7 +25,7 @@ func NewNoteCmd() *cobra.Command {
   getnote note 1234567890 --field url`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c := client.New("")
-			resp, err := c.NoteGet(args[0])
+			resp, err := c.NoteGetWithInclude(args[0], include)
 			if err != nil {
 				return err
 			}
@@ -41,6 +41,12 @@ func NewNoteCmd() *cobra.Command {
 				return enc.Encode(resp)
 			}
 
+			if resp.Data.Partial || len(resp.Data.Warnings) > 0 {
+				fmt.Fprintln(cmd.ErrOrStderr(), "Partial note: some related data is unavailable.")
+				for _, warning := range resp.Data.Warnings {
+					fmt.Fprintf(cmd.ErrOrStderr(), "Warning: %s\n", warning)
+				}
+			}
 			n := resp.Data.Note
 			table := tablewriter.NewWriter(cmd.OutOrStdout())
 			table.SetHeader([]string{"Field", "Value"})
@@ -93,6 +99,7 @@ func NewNoteCmd() *cobra.Command {
 		},
 	}
 
+	cmd.Flags().StringVar(&include, "include", "", client.NoteIncludeHelp)
 	cmd.Flags().StringVar(&field, "field", "", "Output a single field value (id, note_url, title, display_title, content, ref_content, type, created_at, updated_at, url, excerpt, web_content, audio_original, source, tags, version, generation_status)")
 	cmd.AddCommand(newUpdateCmd())
 	cmd.AddCommand(newAppendCmd())

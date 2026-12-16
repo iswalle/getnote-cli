@@ -337,7 +337,9 @@ func (c *Client) NoteList(params NoteListParams) (*NoteListResponse, error) {
 
 // NoteGetData is the data field of the note detail response.
 type NoteGetData struct {
-	Note Note `json:"note"`
+	Partial  bool              `json:"partial,omitempty"`
+	Warnings []json.RawMessage `json:"warnings,omitempty"`
+	Note     Note              `json:"note"`
 }
 
 // NoteGetResponse is the response from the note detail endpoint.
@@ -351,7 +353,14 @@ type NoteGetResponse struct {
 // NoteGet fetches a single note by ID.
 // GET /open/api/v1/resource/note/detail?id=<note_id>
 func (c *Client) NoteGet(noteID string) (*NoteGetResponse, error) {
+	return c.NoteGetWithInclude(noteID, "")
+}
+
+func (c *Client) NoteGetWithInclude(noteID, include string) (*NoteGetResponse, error) {
 	q := url.Values{"id": {noteID}}
+	if err := addNoteInclude(q, include); err != nil {
+		return nil, err
+	}
 	resp, err := doGet[NoteGetResponse](c, "/open/api/v1/resource/note/detail", q)
 	if err == nil {
 		if resp.Data.Note.NoteURL == "" {

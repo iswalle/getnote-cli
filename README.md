@@ -59,6 +59,8 @@ getnote search "产品设计" --kb <知识库ID>        # 只在某个知识库�
 getnote notes --source recording_station --all  # 录音台
 getnote notes --source earphones --all          # 耳机
 getnote notes --source getseed --all            # 录音卡
+getnote notes --include classification,read_status --page-size 10 -o json
+getnote note <笔记ID> --include classification,read_status -o json
 # 旧参数 vendor_moan 和 earclip 仍可使用，个人无需登记 SN
 
 # 读

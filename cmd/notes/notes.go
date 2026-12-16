@@ -105,6 +105,7 @@ func NewNotesCmd() *cobra.Command {
 	}
 
 	discoveryflags.BindNotes(cmd, &options, true)
+	cmd.Flags().StringVar(&options.Include, "include", "", client.NoteIncludeHelp)
 	cmd.Flags().StringVar(&options.ResponseMode, "response-mode", "", "Opt-in compact response; preserves old defaults when omitted")
 	cmd.Flags().IntVar(&limit, "limit", 20, "Number of notes per page")
 	cmd.Flags().StringVar(&cursor, "cursor", "", "Pagination cursor (from a previous page's cursor)")
