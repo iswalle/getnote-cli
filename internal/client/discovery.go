@@ -10,7 +10,23 @@ import (
 	"time"
 )
 
+// NoteIncludeHelp describes opt-in fields shared by list and detail.
+const NoteIncludeHelp = "Extra JSON fields: classification, read_status, or classification,read_status. Keep this selection when paging."
+
+func addNoteInclude(q url.Values, include string) error {
+	switch include {
+	case "":
+		return nil
+	case "classification", "read_status", "classification,read_status", "read_status,classification":
+		q.Set("include", include)
+		return nil
+	default:
+		return fmt.Errorf("invalid --include: use classification, read_status or both separated by a comma")
+	}
+}
+
 type DiscoveryOptions struct {
+	Include                                                                          string
 	ResponseMode                                                                     string
 	Title, TitleMatch, TagID                                                         string
 	NoteType, Source, ReferenceType, ReferenceID, ArticleURL, TopicID                string
@@ -25,7 +41,7 @@ type KnowledgeLookupOptions struct {
 }
 
 func (o DiscoveryOptions) Active() bool {
-	return o.Title != "" || o.TitleMatch != "" || o.TagID != "" || o.ResponseMode != "" || o.CourseType != "" || o.CourseID != "" || o.NoteType != "" || o.Source != "" || o.ReferenceType != "" || o.ReferenceID != "" || o.ArticleURL != "" || o.TopicID != "" || o.CreatedFrom != "" || o.CreatedTo != "" || o.EditedFrom != "" || o.EditedTo != "" || o.RecordUpdatedFrom != "" || o.RecordUpdatedTo != "" || o.PageSize != 0 || o.Page != 0
+	return o.Include != "" || o.Title != "" || o.TitleMatch != "" || o.TagID != "" || o.ResponseMode != "" || o.CourseType != "" || o.CourseID != "" || o.NoteType != "" || o.Source != "" || o.ReferenceType != "" || o.ReferenceID != "" || o.ArticleURL != "" || o.TopicID != "" || o.CreatedFrom != "" || o.CreatedTo != "" || o.EditedFrom != "" || o.EditedTo != "" || o.RecordUpdatedFrom != "" || o.RecordUpdatedTo != "" || o.PageSize != 0 || o.Page != 0
 }
 
 func (o DiscoveryOptions) values() (url.Values, map[string]string, error) {
@@ -208,6 +224,9 @@ func validateDiscoveryPage(meta *ResponseMeta, data DiscoveryListFields, q url.V
 func (c *Client) NoteListWithOptions(o DiscoveryOptions) (*NoteListResponse, error) {
 	q, filters, err := o.values()
 	if err != nil {
+		return nil, err
+	}
+	if err := addNoteInclude(q, o.Include); err != nil {
 		return nil, err
 	}
 	resp, err := doGet[NoteListResponse](c, "/open/api/v1/resource/note/list", q)
