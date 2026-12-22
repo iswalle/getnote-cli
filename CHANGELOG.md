@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.16.2 — 2026-12-22
+
+- 随附的连接 Skill 改用 `getnote version` 检查 CLI 是否已安装，Windows 下也适用。
+
 ## 1.16.1 — 2026-12-22
 
 - Linux x64 版改为纯 Go 静态编译：修复在不支持 AVX 的 CPU 上启动即崩溃（#52），也不再依赖系统 glibc 版本。
