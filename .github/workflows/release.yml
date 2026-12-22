@@ -157,4 +157,24 @@ jobs:
 
       - name: Ask npmmirror to sync
         continue-on-error: true
-        run: curl -fsS -m 30 -X PUT "https://registry-direct.npmmirror.com/-/package/$(node -p "require('./package.json').name")/syncs"
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          # Syncing before npm serves the new version copies stale metadata, so wait for it first.
+          for i in $(seq 1 20); do
+            curl -fsS -m 20 -o /dev/null "https://registry.npmjs.org/$NAME/$VERSION" && break
+            sleep 15
+          done
+          for attempt in 1 2 3; do
+            curl -fsS -m 30 -X PUT "https://registry-direct.npmmirror.com/-/package/$NAME/syncs" || true
+            echo
+            for i in $(seq 1 12); do
+              sleep 10
+              if curl -fsS -m 20 -o /dev/null "https://registry.npmmirror.com/$NAME/$VERSION?t=$(date +%s)"; then
+                echo "npmmirror serves $NAME@$VERSION"
+                exit 0
+              fi
+            done
+          done
+          echo "npmmirror has not picked up $NAME@$VERSION yet"
+          exit 1
