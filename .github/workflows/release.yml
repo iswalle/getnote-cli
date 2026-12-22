@@ -62,6 +62,9 @@ jobs:
         env:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
+          # Pure Go, like the cross-compiled targets: with cgo, the C parts are built
+          # by ubuntu-latest's gcc for x86-64-v3 and crash CPUs without AVX (#52).
+          CGO_ENABLED: '0'
         run: |
           VERSION=${GITHUB_REF_NAME}
           VERSION_NUM=${VERSION#v}

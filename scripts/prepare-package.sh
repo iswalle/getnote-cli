@@ -16,6 +16,9 @@ echo "==> Creating platform directories..."
 mkdir -p prebuilt/darwin-amd64 prebuilt/darwin-arm64 prebuilt/linux-amd64 prebuilt/linux-arm64 prebuilt/windows-amd64 prebuilt/windows-arm64
 
 LDFLAGS="-s -w -X github.com/iswalle/getnote-cli/internal/version.Version=${VERSION}"
+# Pure Go for every target. On an amd64 Linux host the linux/amd64 build would
+# otherwise use cgo and link C compiled for the host's CPU level (#52).
+export CGO_ENABLED=0
 
 echo "==> Building binaries..."
 echo "  - macOS x64..."
